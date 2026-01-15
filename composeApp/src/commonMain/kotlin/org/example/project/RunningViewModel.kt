@@ -24,6 +24,9 @@ class RunningViewModel(
     private val _location = MutableStateFlow<LocationModel?>(null)
     val location = _location.asStateFlow()
 
+    private val _totalDistanceMeters = MutableStateFlow(0.0)
+    val totalDistanceMeters = _totalDistanceMeters.asStateFlow()
+
     init {
         startTracking()
     }
@@ -31,8 +34,16 @@ class RunningViewModel(
     private fun startTracking() {
         viewModelScope.launch {
             locationClient.getLocationUpdates().collect { newLocation ->
+                val currentLocation = _location.value
+                if (currentLocation != null) {
+                    val distance = DistanceCalculator.calculateDistance(
+                        currentLocation.latitute, currentLocation.longitude,
+                        newLocation.latitute, newLocation.longitude
+                    )
+                    if (distance > 1.0)
+                        _totalDistanceMeters.value += distance
+                }
                 _location.value = newLocation
-                println("위치 업데이트: ${newLocation.latitute}, ${newLocation.longitude}")
             }
         }
     }
