@@ -27,54 +27,46 @@ fun App(locationClient: LocationClient) {
         val totalDistance by viewModel.totalDistanceMeters.collectAsState()
         val seconds by viewModel.elapsedSeconds.collectAsState()
         val isRunning by viewModel.isRunning.collectAsState()
+        val pathPoints by viewModel.pathPoints.collectAsState()
 
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = "\uD83C\uDFC3 러닝 트래커",
-                style = MaterialTheme.typography.headlineMedium
+        Column(modifier = Modifier.fillMaxSize()) {
+            RunningMap(
+                modifier = Modifier.weight(1f).fillMaxSize(),
+                pathPoints = pathPoints
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Text(
-                text = TimeFormatter.format(seconds),
-                style = MaterialTheme.typography.headlineLarge,
-            )
-
-            val km = totalDistance / 1000.0
-            Text(
-                text = "${(km * 100).roundToInt() / 100.0} km",
-                style = MaterialTheme.typography.headlineLarge,
-                color = Color.Gray
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Button(
-                onClick = { viewModel.toggleRun() },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isRunning) Color.Red else Color.Green,
-                    contentColor = Color.White,
-                ),
-                modifier = Modifier.padding(16.dp)
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = if (isRunning) "일시 정지 (Pause)" else "시작 (Start)",
-                    style = MaterialTheme.typography.headlineSmall
+                    text = TimeFormatter.format(seconds),
+                    style = MaterialTheme.typography.headlineLarge,
                 )
-            }
 
-            Spacer(modifier = Modifier.height(32.dp))
-
-            if (location != null)
+                val km = totalDistance / 1000.0
                 Text(
-                    text = "(${location?.latitute}, ${location?.longitude})",
-                    style = MaterialTheme.typography.labelMedium
+                    text = "${(km * 100).roundToInt() / 100.0} km",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = Color.Gray
                 )
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                Button(
+                    onClick = { viewModel.toggleRun() },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (isRunning) Color.Red else Color.Green,
+                        contentColor = Color.White,
+                    ),
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Text(
+                        text = if (isRunning) "일시 정지 (Pause)" else "시작 (Start)",
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                }
+            }
         }
     }
 }

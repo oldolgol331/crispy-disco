@@ -34,6 +34,9 @@ class RunningViewModel(
     private val _isRunning = MutableStateFlow(false)
     val isRunning = _isRunning.asStateFlow()
 
+    private val _pathPoints = MutableStateFlow<List<LocationModel>>(emptyList())
+    val pathPoints = _pathPoints.asStateFlow()
+
     init {
         startTrackingLoops()
     }
@@ -55,6 +58,9 @@ class RunningViewModel(
                         if (distance > 1.0)
                             _totalDistanceMeters.value += distance
                     }
+                    val currentList = _pathPoints.value.toMutableList()
+                    currentList.add(newLocation)
+                    _pathPoints.value = currentList
                 }
                 _location.value = newLocation
             }
