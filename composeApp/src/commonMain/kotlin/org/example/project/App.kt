@@ -1,9 +1,8 @@
 package org.example.project
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,7 @@ fun App(locationClient: LocationClient) {
         val location by viewModel.location.collectAsState()
         val totalDistance by viewModel.totalDistanceMeters.collectAsState()
         val seconds by viewModel.elapsedSeconds.collectAsState()
+        val isRunning by viewModel.isRunning.collectAsState()
 
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -38,10 +38,11 @@ fun App(locationClient: LocationClient) {
                 style = MaterialTheme.typography.headlineMedium
             )
 
+            Spacer(modifier = Modifier.height(32.dp))
+
             Text(
                 text = TimeFormatter.format(seconds),
                 style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(16.dp)
             )
 
             val km = totalDistance / 1000.0
@@ -51,15 +52,28 @@ fun App(locationClient: LocationClient) {
                 color = Color.Gray
             )
 
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Button(
+                onClick = { viewModel.toggleRun() },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isRunning) Color.Red else Color.Green,
+                    contentColor = Color.White,
+                ),
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text(
+                    text = if (isRunning) "일시 정지 (Pause)" else "시작 (Start)",
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
             if (location != null)
                 Text(
                     text = "(${location?.latitute}, ${location?.longitude})",
                     style = MaterialTheme.typography.labelMedium
-                )
-            else
-                Text(
-                    text = "GPS 수신 중...",
-                    style = MaterialTheme.typography.labelMedium,
                 )
         }
     }

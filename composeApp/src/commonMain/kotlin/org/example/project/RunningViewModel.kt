@@ -35,37 +35,36 @@ class RunningViewModel(
     val isRunning = _isRunning.asStateFlow()
 
     init {
-        startRun()
+        startTrackingLoops()
     }
 
-    private fun startRun() {
-        _isRunning.value = true
-        startTrackingLocation()
-        startTimer()
+    fun toggleRun() {
+        _isRunning.value = !_isRunning.value
     }
 
-    private fun startTrackingLocation() {
+    private fun startTrackingLoops() {
         viewModelScope.launch {
             locationClient.getLocationUpdates().collect { newLocation ->
-                val currentLocation = _location.value
-                if (currentLocation != null) {
-                    val distance = DistanceCalculator.calculateDistance(
-                        currentLocation.latitute, currentLocation.longitude,
-                        newLocation.latitute, newLocation.longitude
-                    )
-                    if (distance > 1.0)
-                        _totalDistanceMeters.value += distance
+                if (_isRunning.value) {
+                    val currentLocation = _location.value
+                    if (currentLocation != null) {
+                        val distance = DistanceCalculator.calculateDistance(
+                            currentLocation.latitute, currentLocation.longitude,
+                            newLocation.latitute, newLocation.longitude
+                        )
+                        if (distance > 1.0)
+                            _totalDistanceMeters.value += distance
+                    }
                 }
                 _location.value = newLocation
             }
         }
-    }
 
-    private fun startTimer() {
         viewModelScope.launch {
-            while (_isRunning.value) {
+            while (true) {
                 delay(1000L)
-                _elapsedSeconds.value += 1L
+                if (_isRunning.value)
+                    _elapsedSeconds.value += 1L
             }
         }
     }
